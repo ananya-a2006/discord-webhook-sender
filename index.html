@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Webhook Sender</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1e2f;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #2c2f48;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      width: 350px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+    }
+
+    input, button {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
+    input {
+      background: #3a3d5c;
+      color: white;
+    }
+
+    button {
+      background: #5865f2;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #4752c4;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #00ff99;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Discord Webhook Sender</h2>
+
+    <!-- Webhook input -->
+    <input type="text" id="webhookUrl" placeholder="https://discordapp.com/api/webhooks/1423289085895643157/2b4KjdLEeko_5T0Id8Z6HtcRE4FY0fytSnMLEgnlhHAUAwP5Xdm76J_vtTR19BN1H0jL" />
+    <button onclick="saveWebhook()">Save Webhook</button>
+
+    <!-- Message input -->
+    <input type="text" id="messageBox" placeholder="Type a message and press Enter..." />
+    <button onclick="sendMessage()">Send Message</button> <!-- 👈 New Button Added -->
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    // Load saved webhook URL from localStorage
+    let webhook = localStorage.getItem("discordWebhook") || "";
+
+    if (webhook) {
+      document.getElementById("webhookUrl").value = webhook;
+    }
+
+    // Save webhook URL
+    function saveWebhook() {
+      webhook = document.getElementById("webhookUrl").value.trim();
+      if (webhook) {
+        localStorage.setItem("discordWebhook", webhook);
+        document.getElementById("status").textContent = "✅ Webhook saved!";
+      } else {
+        document.getElementById("status").textContent = "❌ Please enter a webhook URL.";
+      }
+    }
+
+    // Send message when Enter is pressed
+    document.getElementById("messageBox").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        sendMessage();
+      }
+    });
+
+    async function sendMessage() {
+      const message = document.getElementById("messageBox").value.trim();
+      if (!webhook) {
+        document.getElementById("status").textContent = "❌ Please save a webhook first.";
+        return;
+      }
+      if (!message) {
+        document.getElementById("status").textContent = "❌ Please type a message.";
+        return;
+      }
+
+      try {
+        const response = await fetch(webhook, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: message })
+        });
+
+        if (response.ok) {
+          document.getElementById("status").textContent = "✅ Message sent!";
+          document.getElementById("messageBox").value = "";
+        } else {
+          document.getElementById("status").textContent = "❌ Failed to send message.";
+        }
+      } catch (error) {
+        document.getElementById("status").textContent = "❌ Error sending message.";
+      }
+    }
+  </script>
+</body>
+</html>
